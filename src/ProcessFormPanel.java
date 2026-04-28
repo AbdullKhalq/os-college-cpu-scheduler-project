@@ -28,7 +28,7 @@ public class ProcessFormPanel extends JPanel {
     private final JComboBox<Scheduler> algorithmCombo;
 
     private final JButton addButton = new JButton("Add Process");
-    private final JButton runButton = new JButton("Run");
+    private final JButton runButton = new JButton("Run All");
     private final JButton resetButton = new JButton("Reset");
 
     private final DefaultTableModel processTableModel = new DefaultTableModel(
