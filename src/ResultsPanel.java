@@ -60,8 +60,15 @@ public class ResultsPanel extends JPanel {
         chartPanel.add(stepButtonPanel, BorderLayout.NORTH);
         chartPanel.add(new JScrollPane(ganttChartPanel), BorderLayout.CENTER);
 
-        add(new JScrollPane(resultTable), BorderLayout.NORTH);
-        add(chartPanel, BorderLayout.CENTER);
+        JScrollPane processStatsScrollPane = new JScrollPane(resultTable);
+        processStatsScrollPane.setBorder(BorderFactory.createTitledBorder("Process Statistics"));
+
+        // Layout order:
+        // 1. Gantt chart + step buttons at the top
+        // 2. Process statistics table in the middle
+        // 3. Overall statistics at the bottom
+        add(chartPanel, BorderLayout.NORTH);
+        add(processStatsScrollPane, BorderLayout.CENTER);
         add(new JScrollPane(statsArea), BorderLayout.SOUTH);
     }
 
