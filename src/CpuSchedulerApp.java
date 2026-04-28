@@ -2,6 +2,7 @@ import javax.swing.JFrame;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
+import javax.swing.event.TableModelEvent;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.ArrayList;
@@ -17,6 +18,7 @@ public class CpuSchedulerApp extends JFrame {
     private final ResultsPanel resultsPanel = new ResultsPanel();
 
     private int nextPid = 1;
+    private boolean restoringProcessTableRow = false;
 
     public CpuSchedulerApp() {
         super("CPU Scheduler - Refactored OOP Version");
@@ -40,6 +42,7 @@ public class CpuSchedulerApp extends JFrame {
         formPanel.getAddButton().addActionListener(e -> addProcess());
         formPanel.getRunButton().addActionListener(e -> runSelectedScheduler());
         formPanel.getResetButton().addActionListener(e -> resetAll());
+        formPanel.addProcessTableModelListener(e -> updateProcessFromEditedTable(e));
     }
 
     private void addProcess() {
@@ -48,13 +51,81 @@ public class CpuSchedulerApp extends JFrame {
             processes.add(input);
             formPanel.addProcessRow(input);
             formPanel.clearProcessForm();
+            resultsPanel.clear();
             nextPid++;
         } catch (IllegalArgumentException ex) {
             formPanel.showError(ex.getMessage());
         }
     }
 
+    private void updateProcessFromEditedTable(TableModelEvent event) {
+        if (restoringProcessTableRow) {
+            return;
+        }
+
+        if (event.getType() != TableModelEvent.UPDATE) {
+            return;
+        }
+
+        int row = event.getFirstRow();
+        int column = event.getColumn();
+
+        // Ignore header/all-column updates and PID edits.
+        if (row < 0 || column == TableModelEvent.ALL_COLUMNS || column == 0) {
+            return;
+        }
+
+        try {
+            ProcessInput updatedInput = formPanel.readProcessInputFromTableRow(row);
+            int processIndex = findProcessIndexByPid(updatedInput.getPid());
+
+            if (processIndex == -1) {
+                throw new IllegalArgumentException("Could not find the edited process in the process list.");
+            }
+
+            processes.set(processIndex, updatedInput);
+            resultsPanel.clear();
+        } catch (IllegalArgumentException ex) {
+            formPanel.showError(ex.getMessage());
+            restoreProcessTableRow(row);
+        }
+    }
+
+    private int findProcessIndexByPid(int pid) {
+        for (int i = 0; i < processes.size(); i++) {
+            if (processes.get(i).getPid() == pid) {
+                return i;
+            }
+        }
+        return -1;
+    }
+
+    private void restoreProcessTableRow(int row) {
+        if (row < 0 || row >= processes.size()) {
+            return;
+        }
+
+        try {
+            int pid = formPanel.readProcessIdFromTableRow(row);
+            int processIndex = findProcessIndexByPid(pid);
+            if (processIndex != -1) {
+                restoringProcessTableRow = true;
+                formPanel.updateProcessRow(row, processes.get(processIndex));
+            }
+        } catch (RuntimeException ignored) {
+            // PID is not editable, so this is a fallback only.
+            if (row < processes.size()) {
+                restoringProcessTableRow = true;
+                formPanel.updateProcessRow(row, processes.get(row));
+            }
+        } finally {
+            restoringProcessTableRow = false;
+        }
+    }
+
     private void runSelectedScheduler() {
+        formPanel.stopProcessTableEditing();
+
         if (processes.isEmpty()) {
             JOptionPane.showMessageDialog(
                     this,
@@ -83,6 +154,7 @@ public class CpuSchedulerApp extends JFrame {
     }
 
     private void resetAll() {
+        formPanel.stopProcessTableEditing();
         processes.clear();
         nextPid = 1;
         formPanel.clearProcessTable();
