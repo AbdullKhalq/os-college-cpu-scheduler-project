@@ -15,14 +15,38 @@ import java.util.Map;
  */
 public class GanttChartPanel extends JPanel {
     private final Color[] colorPalette = {
-            Color.decode("#A2D2FF"),
-            Color.decode("#CAFFBF"),
-            Color.decode("#FFADAD"),
-            Color.decode("#FFD6A5"),
-            Color.decode("#FDFFB6"),
-            Color.decode("#BDB2FF"),
-            Color.decode("#FFC6FF"),
-            Color.decode("#9BF6FF")
+            Color.decode("#A2D2FF"), // soft blue
+            Color.decode("#CAFFBF"), // soft green
+            Color.decode("#FFADAD"), // soft red
+            Color.decode("#FFD6A5"), // soft orange
+            Color.decode("#FDFFB6"), // soft yellow
+            Color.decode("#BDB2FF"), // soft purple
+            Color.decode("#FFC6FF"), // soft pink
+            Color.decode("#9BF6FF"), // soft cyan
+            Color.decode("#CDB4DB"), // lavender
+            Color.decode("#BDE0FE"), // sky blue
+            Color.decode("#A7C957"), // light olive
+            Color.decode("#F4A261"), // warm orange
+            Color.decode("#E5989B"), // rose
+            Color.decode("#84DCC6"), // mint
+            Color.decode("#C3F584"), // lime
+            Color.decode("#DDBEA9"), // beige
+            Color.decode("#FFCAD4"), // blush
+            Color.decode("#D8E2DC"), // pale gray green
+            Color.decode("#E2ECE9"), // pale mint gray
+            Color.decode("#B5EAD7"), // aqua green
+            Color.decode("#C7CEEA"), // periwinkle
+            Color.decode("#FFDAC1"), // peach
+            Color.decode("#E0BBE4"), // mauve
+            Color.decode("#957DAD"), // soft violet
+            Color.decode("#FEC8D8"), // candy pink
+            Color.decode("#D291BC"), // dusty pink
+            Color.decode("#FFDFD3"), // pale coral
+            Color.decode("#A8E6CF"), // seafoam
+            Color.decode("#DCEDC1"), // pale leaf
+            Color.decode("#FFD3B6"), // apricot
+            Color.decode("#FFAAA5"), // salmon
+            Color.decode("#B8F2E6")  // turquoise
     };
 
     private final Map<Integer, Color> processColors = new HashMap<Integer, Color>();
