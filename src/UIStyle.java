@@ -11,6 +11,7 @@ import javax.swing.UIManager;
 import javax.swing.border.Border;
 import javax.swing.border.TitledBorder;
 import javax.swing.table.JTableHeader;
+import java.awt.event.MouseEvent;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Container;
@@ -136,7 +137,33 @@ public final class UIStyle {
         table.setSelectionForeground(TEXT);
         table.setIntercellSpacing(new java.awt.Dimension(0, 1));
 
-        JTableHeader header = table.getTableHeader();
+JTableHeader header = table.getTableHeader();
+        styleTableHeader(header);
+    }
+
+    public static void installTableHeaderToolTips(JTable table, final String[] toolTips) {
+        JTableHeader header = new JTableHeader(table.getColumnModel()) {
+            
+            public String getToolTipText(MouseEvent event) {
+                int viewColumn = columnAtPoint(event.getPoint());
+                if (viewColumn < 0) {
+                    return null;
+                }
+
+                int modelColumn = getTable().convertColumnIndexToModel(viewColumn);
+                if (modelColumn >= 0 && modelColumn < toolTips.length) {
+                    return toolTips[modelColumn];
+                }
+
+                return null;
+            }
+        };
+
+        table.setTableHeader(header);
+        styleTableHeader(header);
+    }
+
+    private static void styleTableHeader(JTableHeader header) {
         if (header != null) {
             header.setFont(TITLE_FONT);
             header.setBackground(TABLE_HEADER);

@@ -36,6 +36,17 @@ public class ResultsPanel extends JPanel {
     private ScheduleResult currentResult;
     private int visibleSegmentCount = 0;
 
+    private static final String[] PROCESS_STATS_HEADER_TOOLTIPS = {
+            "Process ID.",
+            "Arrival Time: when the process first becomes available.",
+            "Burst Time: original CPU time required by the process.",
+            "Priority: lower number means higher priority.",
+            "Completion Time: time when the process finishes execution.",
+            "Turnaround Time: Completion Time - Arrival Time.",
+            "Waiting Time: Turnaround Time - Burst Time.",
+            "Response Time: First Start Time - Arrival Time."
+    };
+
     public ResultsPanel() {
         super(new BorderLayout(12, 12));
         setBackground(UIStyle.APP_BACKGROUND);
@@ -50,6 +61,7 @@ public class ResultsPanel extends JPanel {
         resultTable.setFillsViewportHeight(true);
         resultTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         UIStyle.styleTable(resultTable);
+        UIStyle.installTableHeaderToolTips(resultTable, PROCESS_STATS_HEADER_TOOLTIPS);
 
         UIStyle.styleTextArea(statsArea);
         statsArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
