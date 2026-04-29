@@ -1,6 +1,8 @@
 import javax.swing.JPanel;
+import java.awt.BasicStroke;
 import java.awt.Color;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.FontMetrics;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
@@ -53,14 +55,15 @@ public class GanttChartPanel extends JPanel {
     private List<GanttSegment> segments = new ArrayList<GanttSegment>();
 
     public GanttChartPanel() {
-        setBackground(Color.WHITE);
-        setPreferredSize(new Dimension(800, 240));
+        setBackground(UIStyle.CARD_BACKGROUND);
+        setPreferredSize(new Dimension(900, 260));
+        setMinimumSize(new Dimension(420, 220));
     }
 
     public void setSegments(List<GanttSegment> segments) {
         this.segments = new ArrayList<GanttSegment>(segments);
         ensureColorsForSegments();
-        updatePreferredWidth();
+        updatePreferredSize();
         revalidate();
         repaint();
     }
@@ -68,7 +71,7 @@ public class GanttChartPanel extends JPanel {
     public void clear() {
         segments.clear();
         processColors.clear();
-        updatePreferredWidth();
+        updatePreferredSize();
         revalidate();
         repaint();
     }
@@ -85,13 +88,19 @@ public class GanttChartPanel extends JPanel {
         }
     }
 
-    private void updatePreferredWidth() {
+    private void updatePreferredSize() {
         int totalDuration = 0;
         for (GanttSegment segment : segments) {
             totalDuration += Math.max(1, segment.getDuration());
         }
-        int width = Math.max(800, 80 + totalDuration * 35);
-        setPreferredSize(new Dimension(width, 240));
+
+        int width = Math.max(900, 100 + totalDuration * pixelsPerTimeUnit());
+        int height = Math.max(240, getHeight());
+        setPreferredSize(new Dimension(width, height));
+    }
+
+    private int pixelsPerTimeUnit() {
+        return 42;
     }
 
     @Override
@@ -101,56 +110,77 @@ public class GanttChartPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-            g2.setColor(Color.DARK_GRAY);
-            g2.drawString("Gantt Chart", 20, 25);
+            drawTitle(g2);
 
             if (segments.isEmpty()) {
-                g2.drawString("Run an algorithm to display the chart.", 20, 60);
+                drawEmptyMessage(g2);
                 return;
             }
 
-            int x = 30;
-            int y = 65;
-            int height = 55;
-            int pixelsPerTimeUnit = 35;
+            int x = 34;
+            int chartTop = Math.max(80, getHeight() / 2 - 42);
+            int segmentHeight = Math.max(58, Math.min(76, getHeight() / 4));
 
             for (GanttSegment segment : segments) {
-                int width = Math.max(45, segment.getDuration() * pixelsPerTimeUnit);
+                int width = Math.max(56, segment.getDuration() * pixelsPerTimeUnit());
 
                 g2.setColor(colorFor(segment));
-                g2.fillRoundRect(x, y, width, height, 12, 12);
-                g2.setColor(Color.DARK_GRAY);
-                g2.drawRoundRect(x, y, width, height, 12, 12);
+                g2.fillRoundRect(x, chartTop, width, segmentHeight, 18, 18);
 
-                drawCenteredText(g2, segment.getLabel(), x, y, width, height);
+                g2.setColor(Color.decode("#334155"));
+                g2.setStroke(new BasicStroke(1.2f));
+                g2.drawRoundRect(x, chartTop, width, segmentHeight, 18, 18);
 
-                g2.setColor(Color.DARK_GRAY);
-                g2.drawString(String.valueOf(segment.getStartTime()), x, y + height + 22);
+                drawCenteredText(g2, segment.getLabel(), x, chartTop, width, segmentHeight);
+
+                g2.setColor(UIStyle.MUTED_TEXT);
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                g2.drawString(String.valueOf(segment.getStartTime()), x, chartTop + segmentHeight + 24);
 
                 x += width;
             }
 
             GanttSegment last = segments.get(segments.size() - 1);
-            g2.drawString(String.valueOf(last.getEndTime()), x, y + height + 22);
+            g2.setColor(UIStyle.MUTED_TEXT);
+            g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            g2.drawString(String.valueOf(last.getEndTime()), x, chartTop + segmentHeight + 24);
         } finally {
             g2.dispose();
         }
     }
 
+    private void drawTitle(Graphics2D g2) {
+        g2.setColor(UIStyle.TEXT);
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        g2.drawString("Gantt Chart", 24, 30);
+
+        g2.setColor(UIStyle.MUTED_TEXT);
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        g2.drawString("Scroll horizontally if the schedule is long.", 24, 52);
+    }
+
+    private void drawEmptyMessage(Graphics2D g2) {
+        g2.setColor(UIStyle.MUTED_TEXT);
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        g2.drawString("Run an algorithm to display the chart.", 24, 90);
+    }
+
     private Color colorFor(GanttSegment segment) {
         if (segment.getProcessId() == GanttSegment.IDLE_PROCESS_ID) {
-            return Color.LIGHT_GRAY;
+            return Color.decode("#CBD5E1");
         }
         Color color = processColors.get(segment.getProcessId());
-        return color == null ? Color.GRAY : color;
+        return color == null ? Color.decode("#94A3B8") : color;
     }
 
     private void drawCenteredText(Graphics2D g2, String text, int x, int y, int width, int height) {
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
         FontMetrics metrics = g2.getFontMetrics();
         int textX = x + (width - metrics.stringWidth(text)) / 2;
         int textY = y + ((height - metrics.getHeight()) / 2) + metrics.getAscent();
-        g2.setColor(Color.BLACK);
+        g2.setColor(Color.decode("#0F172A"));
         g2.drawString(text, textX, textY);
     }
 }

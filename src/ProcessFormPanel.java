@@ -7,10 +7,10 @@ import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
 import javax.swing.JTextField;
-import javax.swing.border.TitledBorder;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.DefaultTableModel;
 import java.awt.BorderLayout;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
@@ -46,56 +46,83 @@ public class ProcessFormPanel extends JPanel {
     private JTable processTable;
 
     public ProcessFormPanel(List<Scheduler> schedulers) {
-        super(new BorderLayout(5, 10));
+        super(new BorderLayout(12, 12));
         algorithmCombo = new JComboBox<Scheduler>(schedulers.toArray(new Scheduler[0]));
         buildLayout();
+        applyModernStyle();
         updateQuantumEnabledState();
 
         algorithmCombo.addActionListener(e -> updateQuantumEnabledState());
     }
 
     private void buildLayout() {
-        setPreferredSize(new Dimension(360, 0));
-        setBorder(BorderFactory.createTitledBorder(
-                null,
-                "Processes",
-                TitledBorder.LEFT,
-                TitledBorder.TOP
-        ));
+        setPreferredSize(new Dimension(410, 0));
+        setMinimumSize(new Dimension(330, 500));
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
+        setBackground(UIStyle.APP_BACKGROUND);
+
+        JPanel formCard = UIStyle.createCard("Add / Run Processes");
+        formCard.setLayout(new BorderLayout(8, 12));
 
         JPanel fieldsPanel = new JPanel(new GridBagLayout());
+        fieldsPanel.setOpaque(false);
         GridBagConstraints gbc = new GridBagConstraints();
         gbc.fill = GridBagConstraints.HORIZONTAL;
-        gbc.insets.set(4, 4, 4, 4);
+        gbc.insets.set(6, 4, 6, 4);
 
-        addLabeledField(fieldsPanel, gbc, 0, "Arrival Time:", arrivalField);
-        addLabeledField(fieldsPanel, gbc, 1, "Burst Time:", burstField);
-        addLabeledField(fieldsPanel, gbc, 2, "Priority:", priorityField);
-        addLabeledField(fieldsPanel, gbc, 3, "Quantum:", quantumField);
-        addLabeledField(fieldsPanel, gbc, 4, "Algorithm:", algorithmCombo);
+        addLabeledField(fieldsPanel, gbc, 0, "Arrival Time", arrivalField);
+        addLabeledField(fieldsPanel, gbc, 1, "Burst Time", burstField);
+        addLabeledField(fieldsPanel, gbc, 2, "Priority", priorityField);
+        addLabeledField(fieldsPanel, gbc, 3, "Quantum", quantumField);
+        addLabeledField(fieldsPanel, gbc, 4, "Algorithm", algorithmCombo);
 
-        JPanel buttonsPanel = new JPanel(new GridLayout(1, 3, 6, 6));
+        JPanel buttonsPanel = new JPanel(new GridLayout(1, 3, 8, 8));
+        buttonsPanel.setOpaque(false);
         buttonsPanel.add(addButton);
         buttonsPanel.add(runButton);
         buttonsPanel.add(resetButton);
 
-        JPanel topPanel = new JPanel(new BorderLayout(5, 10));
-        topPanel.add(fieldsPanel, BorderLayout.CENTER);
-        topPanel.add(buttonsPanel, BorderLayout.SOUTH);
+        formCard.add(fieldsPanel, BorderLayout.CENTER);
+        formCard.add(buttonsPanel, BorderLayout.SOUTH);
 
         processTable = new JTable(processTableModel);
         processTable.setFillsViewportHeight(true);
+        processTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
         processTable.putClientProperty("terminateEditOnFocusLost", Boolean.TRUE);
 
-        add(topPanel, BorderLayout.NORTH);
-        add(new JScrollPane(processTable), BorderLayout.CENTER);
+        JScrollPane tableScrollPane = new JScrollPane(processTable);
+        UIStyle.styleScrollPane(tableScrollPane);
+
+        JPanel tableCard = UIStyle.createCard("Process Entries");
+        tableCard.setLayout(new BorderLayout(8, 8));
+        JLabel hintLabel = new JLabel("Edit AT, BT, and Pri directly in the table. PID stays fixed.");
+        hintLabel.setForeground(UIStyle.MUTED_TEXT);
+        tableCard.add(hintLabel, BorderLayout.NORTH);
+        tableCard.add(tableScrollPane, BorderLayout.CENTER);
+
+        add(formCard, BorderLayout.NORTH);
+        add(tableCard, BorderLayout.CENTER);
     }
 
-    private void addLabeledField(JPanel panel, GridBagConstraints gbc, int row, String label, java.awt.Component field) {
+    private void applyModernStyle() {
+        UIStyle.styleTextField(arrivalField);
+        UIStyle.styleTextField(burstField);
+        UIStyle.styleTextField(priorityField);
+        UIStyle.styleTextField(quantumField);
+        UIStyle.styleComboBox(algorithmCombo);
+        UIStyle.styleSuccessButton(addButton);
+        UIStyle.stylePrimaryButton(runButton);
+        UIStyle.styleDangerButton(resetButton);
+        UIStyle.styleTable(processTable);
+    }
+
+    private void addLabeledField(JPanel panel, GridBagConstraints gbc, int row, String label, Component field) {
         gbc.gridy = row;
         gbc.gridx = 0;
         gbc.weightx = 0.0;
-        panel.add(new JLabel(label), gbc);
+        JLabel labelComponent = new JLabel(label);
+        labelComponent.setForeground(UIStyle.TEXT);
+        panel.add(labelComponent, gbc);
 
         gbc.gridx = 1;
         gbc.weightx = 1.0;
@@ -193,5 +220,6 @@ public class ProcessFormPanel extends JPanel {
         Scheduler selected = getSelectedScheduler();
         boolean enabled = selected != null && selected.requiresQuantum();
         quantumField.setEnabled(enabled);
+        quantumField.setToolTipText(enabled ? "Round Robin time quantum" : "Only Round Robin uses quantum");
     }
 }

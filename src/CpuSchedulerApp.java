@@ -1,5 +1,6 @@
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
+import javax.swing.JSplitPane;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.event.TableModelEvent;
@@ -21,7 +22,7 @@ public class CpuSchedulerApp extends JFrame {
     private boolean restoringProcessTableRow = false;
 
     public CpuSchedulerApp() {
-        super("CPU Scheduler - Refactored OOP Version");
+        super("CPU Scheduler");
         formPanel = new ProcessFormPanel(SchedulerRegistry.getSchedulers());
         buildLayout();
         connectEvents();
@@ -29,11 +30,19 @@ public class CpuSchedulerApp extends JFrame {
 
     private void buildLayout() {
         setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLayout(new BorderLayout(10, 10));
-        add(formPanel, BorderLayout.EAST);
-        add(resultsPanel, BorderLayout.CENTER);
+        getContentPane().setBackground(UIStyle.APP_BACKGROUND);
+        setLayout(new BorderLayout());
 
-        setMinimumSize(new Dimension(1100, 700));
+        JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, resultsPanel, formPanel);
+        mainSplitPane.setResizeWeight(1.0);
+        mainSplitPane.setContinuousLayout(true);
+        mainSplitPane.setDividerSize(10);
+        mainSplitPane.setBorder(null);
+        mainSplitPane.setOpaque(false);
+
+        add(mainSplitPane, BorderLayout.CENTER);
+
+        setMinimumSize(new Dimension(1150, 720));
         setExtendedState(JFrame.MAXIMIZED_BOTH);
         setLocationRelativeTo(null);
     }
@@ -170,6 +179,7 @@ public class CpuSchedulerApp extends JFrame {
                 } catch (Exception ignored) {
                     // Keep default Swing look and feel if system look and feel is unavailable.
                 }
+                UIStyle.installGlobalDefaults();
                 new CpuSchedulerApp().setVisible(true);
             }
         });

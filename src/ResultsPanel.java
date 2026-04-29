@@ -3,6 +3,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
 import javax.swing.JTable;
 import javax.swing.JTextArea;
 import javax.swing.table.DefaultTableModel;
@@ -36,7 +37,9 @@ public class ResultsPanel extends JPanel {
     private int visibleSegmentCount = 0;
 
     public ResultsPanel() {
-        super(new BorderLayout(8, 8));
+        super(new BorderLayout(12, 12));
+        setBackground(UIStyle.APP_BACKGROUND);
+        setBorder(BorderFactory.createEmptyBorder(12, 12, 12, 12));
         buildLayout();
         connectEvents();
         updateStepControls();
@@ -45,31 +48,56 @@ public class ResultsPanel extends JPanel {
     private void buildLayout() {
         JTable resultTable = new JTable(resultTableModel);
         resultTable.setFillsViewportHeight(true);
+        resultTable.setAutoResizeMode(JTable.AUTO_RESIZE_ALL_COLUMNS);
+        UIStyle.styleTable(resultTable);
 
-        statsArea.setEditable(false);
+        UIStyle.styleTextArea(statsArea);
         statsArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
-        statsArea.setBorder(BorderFactory.createTitledBorder("Statistics"));
 
-        JPanel stepButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 4));
-        stepButtonPanel.setBorder(BorderFactory.createTitledBorder("Gantt Chart Steps"));
+        JPanel stepButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        stepButtonPanel.setOpaque(false);
+        UIStyle.stylePrimaryButton(nextStepButton);
+        UIStyle.styleSecondaryButton(restartStepsButton);
+        stepLabel.setForeground(UIStyle.MUTED_TEXT);
         stepButtonPanel.add(nextStepButton);
         stepButtonPanel.add(restartStepsButton);
         stepButtonPanel.add(stepLabel);
 
-        JPanel chartPanel = new JPanel(new BorderLayout(5, 5));
-        chartPanel.add(stepButtonPanel, BorderLayout.NORTH);
-        chartPanel.add(new JScrollPane(ganttChartPanel), BorderLayout.CENTER);
+        JScrollPane ganttScrollPane = new JScrollPane(ganttChartPanel);
+        UIStyle.styleScrollPane(ganttScrollPane);
+
+        JPanel chartCard = UIStyle.createCard("Gantt Chart");
+        chartCard.setLayout(new BorderLayout(10, 10));
+        chartCard.add(stepButtonPanel, BorderLayout.NORTH);
+        chartCard.add(ganttScrollPane, BorderLayout.CENTER);
 
         JScrollPane processStatsScrollPane = new JScrollPane(resultTable);
-        processStatsScrollPane.setBorder(BorderFactory.createTitledBorder("Process Statistics"));
+        UIStyle.styleScrollPane(processStatsScrollPane);
+
+        JPanel processStatsCard = UIStyle.createCard("Process Statistics");
+        processStatsCard.setLayout(new BorderLayout(8, 8));
+        processStatsCard.add(processStatsScrollPane, BorderLayout.CENTER);
+
+        JSplitPane resultsSplitPane = new JSplitPane(JSplitPane.VERTICAL_SPLIT, chartCard, processStatsCard);
+        resultsSplitPane.setResizeWeight(0.45);
+        resultsSplitPane.setContinuousLayout(true);
+        resultsSplitPane.setBorder(BorderFactory.createEmptyBorder());
+        resultsSplitPane.setDividerSize(8);
+        resultsSplitPane.setOpaque(false);
+
+        JScrollPane statsScrollPane = new JScrollPane(statsArea);
+        UIStyle.styleScrollPane(statsScrollPane);
+
+        JPanel statsCard = UIStyle.createCard("Overall Statistics");
+        statsCard.setLayout(new BorderLayout());
+        statsCard.add(statsScrollPane, BorderLayout.CENTER);
 
         // Layout order:
         // 1. Gantt chart + step buttons at the top
         // 2. Process statistics table in the middle
         // 3. Overall statistics at the bottom
-        add(chartPanel, BorderLayout.NORTH);
-        add(processStatsScrollPane, BorderLayout.CENTER);
-        add(new JScrollPane(statsArea), BorderLayout.SOUTH);
+        add(resultsSplitPane, BorderLayout.CENTER);
+        add(statsCard, BorderLayout.SOUTH);
     }
 
     private void connectEvents() {
