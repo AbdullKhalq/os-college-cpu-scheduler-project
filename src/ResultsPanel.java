@@ -64,7 +64,7 @@ public class ResultsPanel extends JPanel {
         UIStyle.installTableHeaderToolTips(resultTable, PROCESS_STATS_HEADER_TOOLTIPS);
 
         UIStyle.styleTextArea(statsArea);
-        statsArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 14));
+        statsArea.setFont(new Font(Font.MONOSPACED, Font.PLAIN, 24));
 
         JPanel stepButtonPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
         stepButtonPanel.setOpaque(false);

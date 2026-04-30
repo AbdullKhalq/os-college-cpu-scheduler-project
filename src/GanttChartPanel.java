@@ -136,7 +136,7 @@ public class GanttChartPanel extends JPanel {
                 drawCenteredText(g2, segment.getLabel(), x, chartTop, width, segmentHeight);
 
                 g2.setColor(UIStyle.MUTED_TEXT);
-                g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
                 g2.drawString(String.valueOf(segment.getStartTime()), x, chartTop + segmentHeight + 24);
 
                 x += width;
@@ -144,7 +144,7 @@ public class GanttChartPanel extends JPanel {
 
             GanttSegment last = segments.get(segments.size() - 1);
             g2.setColor(UIStyle.MUTED_TEXT);
-            g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+            g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
             g2.drawString(String.valueOf(last.getEndTime()), x, chartTop + segmentHeight + 24);
         } finally {
             g2.dispose();
@@ -153,17 +153,17 @@ public class GanttChartPanel extends JPanel {
 
     private void drawTitle(Graphics2D g2) {
         g2.setColor(UIStyle.TEXT);
-        g2.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 19));
         g2.drawString("Gantt Chart", 24, 30);
 
         g2.setColor(UIStyle.MUTED_TEXT);
-        g2.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 16));
         g2.drawString("Scroll horizontally if the schedule is long.", 24, 52);
     }
 
     private void drawEmptyMessage(Graphics2D g2) {
         g2.setColor(UIStyle.MUTED_TEXT);
-        g2.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        g2.setFont(new Font("Segoe UI", Font.PLAIN, 17));
         g2.drawString("Run an algorithm to display the chart.", 24, 90);
     }
 
@@ -176,7 +176,7 @@ public class GanttChartPanel extends JPanel {
     }
 
     private void drawCenteredText(Graphics2D g2, String text, int x, int y, int width, int height) {
-        g2.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        g2.setFont(new Font("Segoe UI", Font.BOLD, 18));
         FontMetrics metrics = g2.getFontMetrics();
         int textX = x + (width - metrics.stringWidth(text)) / 2;
         int textY = y + ((height - metrics.getHeight()) / 2) + metrics.getAscent();

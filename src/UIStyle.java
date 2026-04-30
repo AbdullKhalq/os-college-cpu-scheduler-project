@@ -35,11 +35,11 @@ public final class UIStyle {
     public static final Color TABLE_HEADER = Color.decode("#EEF4FF");
     public static final Color TABLE_GRID = Color.decode("#E5EAF1");
 
-    private static final Font BASE_FONT = new Font("Segoe UI", Font.PLAIN, 14);
-    private static final Font TITLE_FONT = new Font("Segoe UI", Font.BOLD, 15);
-    private static final Font BUTTON_FONT = new Font("Segoe UI", Font.BOLD, 14);
-    private static final Font TABLE_FONT = new Font("Segoe UI", Font.PLAIN, 14);
-    private static final Font MONO_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 14);
+    private static final Font BASE_FONT = new Font("Segoe UI", Font.PLAIN, 20);
+    private static final Font TITLE_FONT = new Font("Segoe UI", Font.BOLD, 21);
+    private static final Font BUTTON_FONT = new Font("Segoe UI", Font.BOLD, 20);
+    private static final Font TABLE_FONT = new Font("Segoe UI", Font.PLAIN, 20);
+    private static final Font MONO_FONT = new Font(Font.MONOSPACED, Font.PLAIN, 20);
 
     private UIStyle() {
     }
@@ -131,7 +131,7 @@ public final class UIStyle {
         table.setForeground(TEXT);
         table.setBackground(Color.WHITE);
         table.setGridColor(TABLE_GRID);
-        table.setRowHeight(32);
+        table.setRowHeight(40);
         table.setShowVerticalLines(false);
         table.setSelectionBackground(Color.decode("#DBEAFE"));
         table.setSelectionForeground(TEXT);
