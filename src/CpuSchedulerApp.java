@@ -34,7 +34,7 @@ public class CpuSchedulerApp extends JFrame {
         setLayout(new BorderLayout());
 
         JSplitPane mainSplitPane = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, resultsPanel, formPanel);
-        mainSplitPane.setResizeWeight(1.0);
+        mainSplitPane.setResizeWeight(0.90);
         mainSplitPane.setContinuousLayout(true);
         mainSplitPane.setDividerSize(10);
         mainSplitPane.setBorder(null);
